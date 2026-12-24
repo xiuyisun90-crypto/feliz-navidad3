@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Navidad, profesor Jordan</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            font-family: "Georgia", "Times New Roman", serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        #snow {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        /* Fórmulas de física flotando */
+        .formulas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .formulas span {
+            position: absolute;
+            color: rgba(255,255,255,0.10);
+            font-size: 18px;
+            font-style: italic;
+            animation: flotar 8s ease-in-out infinite;
+        }
+        @keyframes flotar {
+            0%,100% { transform: translateY(0); }
+            50%     { transform: translateY(-14px); }
+        }
+        .tarjeta {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            animation: aparecer 1.6s ease-out;
+        }
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .arbol {
+            white-space: pre;
+            font-size: clamp(14px, 3.5vw, 22px);
+            line-height: 1.2;
+            color: #4ade80;
+            text-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
+            margin-bottom: 28px;
+        }
+        h1 {
+            font-size: clamp(22px, 5vw, 32px);
+            color: #fef08a;
+            margin-bottom: 18px;
+            font-weight: 700;
+        }
+        .mensaje p {
+            font-size: clamp(16px, 4vw, 20px);
+            line-height: 1.8;
+            margin-bottom: 10px;
+            color: #e5e7eb;
+        }
+        .firma {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #9ca3af;
+            font-style: italic;
+        }
+        .luces {
+            font-size: 20px;
+            margin-top: 10px;
+            letter-spacing: 8px;
+        }
+        /* Péndulo de Newton */
+        .pendulo {
+            margin: 18px auto 0;
+            width: 6px;
+            height: 60px;
+            background: #6b7280;
+            position: relative;
+            transform-origin: top center;
+            animation: balancear 2.2s ease-in-out infinite;
+        }
+        .pendulo::after {
+            content: "⚛";
+            position: absolute;
+            bottom: -18px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 26px;
+        }
+        @keyframes balancear {
+            0%,100% { transform: rotate(-25deg); }
+            50%     { transform: rotate(25deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="formulas">
+        <span style="top:12%; left:8%;">F = m · a</span>
+        <span style="top:20%; right:10%;">E = m · c²</span>
+        <span style="bottom:18%; left:12%;">v = λ · f</span>
+        <span style="bottom:25%; right:8%;">p = m · v</span>
+        <span style="top:45%; left:4%;">½·m·v²</span>
+        <span style="bottom:12%; right:16%;">Δx = v₀t + ½at²</span>
+    </div>
+
+    <canvas id="snow"></canvas>
+
+    <div class="tarjeta">
+        <div class="arbol">
+          *
+         ***
+        *****
+       *******
+      *********
+     ***********
+    *************
+          |
+        </div>
+
+        <div class="pendulo"></div>
+
+        <h1>🎅 Estimado profesor Jordan:</h1>
+
+        <div class="mensaje">
+            <p><strong>¡Feliz Navidad!</strong></p>
+            <p>Muchas gracias por su paciencia y enseñanza.</p>
+            <p>Que tenga unas felices vacaciones, con energía siempre positiva y mucha alegría. ✨</p>
+            <p>⚛ 🍎 🎁 🍎 ⚛</p>
+        </div>
+
+        <div class="luces">🎄 ⭐ 🎁 ⭐ 🎄</div>
+        <div class="firma">Con todo mi agradecimiento</div>
+    </div>
+
+    <script>
+        // La nieve cae con "gravedad": cada copo acelera un poco al bajar
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        let copos = [];
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        const numCopos = Math.floor(canvas.width / 12);
+        for (let i = 0; i < numCopos; i++) {
+            copos.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 3 + 1,
+                velocidad: Math.random() * 1.5 + 0.5,
+                gravedad: 0.02,
+                oscilacion: Math.random() * 2 - 1
+            });
+        }
+        function caer() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            copos.forEach(c => {
+                c.velocidad += c.gravedad;          // aceleración de la nieve
+                c.y += c.velocidad;
+                c.x += c.oscilacion;
+                if (c.y > canvas.height) {
+                    c.y = -5;
+                    c.velocidad = Math.random() * 1.5 + 0.5;
+                    c.x = Math.random() * canvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(caer);
+        }
+        caer();
+    </script>
+</body>
+</html>
